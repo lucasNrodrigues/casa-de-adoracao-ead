@@ -38,20 +38,20 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40 border-b border-gold-500/20 bg-espresso-950/90 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={handleGoHome}
-          className="flex items-center gap-3 text-left"
+          className="flex items-center gap-2 sm:gap-3 text-left shrink-0"
         >
-          <div className="w-10 h-10 rounded-full gold-gradient flex items-center justify-center text-espresso-950 font-display font-bold text-lg shadow-lg shadow-gold-500/20">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full gold-gradient flex items-center justify-center text-espresso-950 font-display font-bold text-sm sm:text-lg shadow-lg shadow-gold-500/20">
             CA
           </div>
           <div className="leading-tight">
-            <div className="font-display font-bold text-gold-300 text-sm sm:text-base tracking-wide">
+            <div className="font-display font-bold text-gold-300 text-xs sm:text-base tracking-wide whitespace-nowrap">
               Casa de Adoração
             </div>
-            <div className="text-[11px] text-amber-100/60 tracking-widest uppercase">
+            <div className="hidden sm:block text-[11px] text-amber-100/60 tracking-widest uppercase">
               Escola de Música
             </div>
           </div>
@@ -77,11 +77,11 @@ export function Navbar({
           </Link>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={onOpenAdmin}
-            className="px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border border-gold-500/35 bg-espresso-900 text-gold-300 hover:bg-espresso-800 transition"
+            className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold border border-gold-500/35 bg-espresso-900 text-gold-300 hover:bg-espresso-800 transition whitespace-nowrap"
           >
             Admin
           </button>
@@ -89,15 +89,16 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenEnroll}
-            className="gold-gradient text-espresso-950 font-semibold text-xs sm:text-sm px-4 py-2 rounded-full hover:brightness-110 transition shadow-md shadow-gold-500/20"
+            className="gold-gradient text-espresso-950 font-semibold text-xs sm:text-sm px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full hover:brightness-110 transition shadow-md shadow-gold-500/20 whitespace-nowrap"
           >
             Inscreva-se
           </button>
+
           {userEmail ? (
             <button
               type="button"
               onClick={onLogout}
-              className="px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border border-gold-500/25 bg-espresso-950 text-amber-100/80 hover:border-gold-400 hover:text-gold-300 transition"
+              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold border border-gold-500/25 bg-espresso-950 text-amber-100/80 hover:border-gold-400 hover:text-gold-300 transition whitespace-nowrap"
               title={userEmail}
             >
               Sair
@@ -106,7 +107,7 @@ export function Navbar({
             <button
               type="button"
               onClick={onOpenAuth}
-              className="px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border border-gold-500/25 bg-espresso-950 text-amber-100 hover:border-gold-400 hover:text-gold-300 transition"
+              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold border border-gold-500/25 bg-espresso-950 text-amber-100 hover:border-gold-400 hover:text-gold-300 transition whitespace-nowrap"
             >
               Entrar
             </button>
