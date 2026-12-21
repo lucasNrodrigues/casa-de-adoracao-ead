@@ -37,18 +37,18 @@ export function Navbar({
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-gold-500/20 bg-espresso-950/90 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+    <header className="sticky top-0 z-40 w-full border-b border-gold-500/20 bg-espresso-950/90 backdrop-blur-md">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 h-16 flex items-center justify-between gap-1.5 sm:gap-4">
         <button
           type="button"
           onClick={handleGoHome}
-          className="flex items-center gap-2 sm:gap-3 text-left shrink-0"
+          className="flex items-center gap-2 sm:gap-3 text-left min-w-0 shrink"
         >
-          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full gold-gradient flex items-center justify-center text-espresso-950 font-display font-bold text-sm sm:text-lg shadow-lg shadow-gold-500/20">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full gold-gradient flex items-center justify-center text-espresso-950 font-display font-bold text-xs sm:text-lg shadow-lg shadow-gold-500/20 shrink-0">
             CA
           </div>
-          <div className="leading-tight">
-            <div className="font-display font-bold text-gold-300 text-xs sm:text-base tracking-wide whitespace-nowrap">
+          <div className="leading-tight min-w-0">
+            <div className="font-display font-bold text-gold-300 text-[11px] sm:text-base tracking-normal sm:tracking-wide truncate">
               Casa de Adoração
             </div>
             <div className="hidden sm:block text-[11px] text-amber-100/60 tracking-widest uppercase">
@@ -77,11 +77,11 @@ export function Navbar({
           </Link>
         </nav>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={onOpenAdmin}
-            className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold border border-gold-500/35 bg-espresso-900 text-gold-300 hover:bg-espresso-800 transition whitespace-nowrap"
+            className="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-semibold border border-gold-500/35 bg-espresso-900 text-gold-300 hover:bg-espresso-800 transition whitespace-nowrap"
           >
             Admin
           </button>
@@ -89,16 +89,16 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenEnroll}
-            className="gold-gradient text-espresso-950 font-semibold text-xs sm:text-sm px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full hover:brightness-110 transition shadow-md shadow-gold-500/20 whitespace-nowrap"
+            className="gold-gradient text-espresso-950 font-semibold text-[11px] sm:text-sm px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full hover:brightness-110 transition shadow-md shadow-gold-500/20 whitespace-nowrap"
           >
-            Inscreva-se
+            Inscrever
           </button>
 
           {userEmail ? (
             <button
               type="button"
               onClick={onLogout}
-              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold border border-gold-500/25 bg-espresso-950 text-amber-100/80 hover:border-gold-400 hover:text-gold-300 transition whitespace-nowrap"
+              className="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-semibold border border-gold-500/25 bg-espresso-950 text-amber-100/80 hover:border-gold-400 hover:text-gold-300 transition whitespace-nowrap"
               title={userEmail}
             >
               Sair
@@ -107,7 +107,7 @@ export function Navbar({
             <button
               type="button"
               onClick={onOpenAuth}
-              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold border border-gold-500/25 bg-espresso-950 text-amber-100 hover:border-gold-400 hover:text-gold-300 transition whitespace-nowrap"
+              className="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-semibold border border-gold-500/25 bg-espresso-950 text-amber-100 hover:border-gold-400 hover:text-gold-300 transition whitespace-nowrap"
             >
               Entrar
             </button>
