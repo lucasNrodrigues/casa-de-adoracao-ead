@@ -4,14 +4,23 @@ import { ArrowLeft, Check, ChevronLeft, ChevronRight, FileText, Award } from 'lu
 import { Course } from '../data/cursos';
 import { VideoPlayer } from '../components/VideoPlayer';
 import { CertificateModal } from '../components/CertificateModal';
+import { Duvidas } from '../components/Duvidas';
 
 interface CursoProps {
   courses: Course[];
   completedLessons: string[];
   onToggleComplete: (lessonId: string) => void;
+  userId: string | null;
+  isAdmin: boolean;
 }
 
-export function Curso({ courses, completedLessons, onToggleComplete }: CursoProps) {
+export function Curso({
+  courses,
+  completedLessons,
+  onToggleComplete,
+  userId,
+  isAdmin,
+}: CursoProps) {
   const { slug } = useParams<{ slug: string }>();
   const course = courses.find((c) => c.id === slug);
 
@@ -44,8 +53,17 @@ export function Curso({ courses, completedLessons, onToggleComplete }: CursoProp
 
   const safeIndex = Math.min(lessonIndex, Math.max(0, course.lessons.length - 1));
   const lesson = course.lessons[safeIndex];
-  const certificateProfessor =
-  lesson?.professor?.trim() || course.professor;
+
+  if (!lesson) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 py-20 text-center">
+        <p className="text-sm text-amber-100/70 mb-4">Este curso ainda não tem aulas.</p>
+        <Link to="/" className="text-gold-300">Voltar para os cursos</Link>
+      </div>
+    );
+  }
+
+  const certificateProfessor = lesson.professor?.trim() || course.professor;
   const isDone = completedLessons.includes(lesson.id);
 
   const hasPrev = safeIndex > 0;
@@ -55,7 +73,7 @@ export function Curso({ courses, completedLessons, onToggleComplete }: CursoProp
   const doneInCourse = course.lessons.filter((l) =>
     completedLessons.includes(l.id)
   ).length;
-  const percent = totalLessons ? Math.round((doneInCourse / totalLessons) * 100) : 0;
+  const percent = Math.round((doneInCourse / totalLessons) * 100);
 
   function handlePrevLesson() {
     if (hasPrev) {
@@ -178,6 +196,8 @@ export function Curso({ courses, completedLessons, onToggleComplete }: CursoProp
               </button>
             </div>
           </div>
+
+          <Duvidas key={lesson.id} lessonId={lesson.id} userId={userId} isAdmin={isAdmin} />
         </div>
 
         <aside className="bg-espresso-900 border border-gold-500/20 rounded-2xl p-4 flex flex-col max-h-[600px]">
@@ -225,11 +245,11 @@ export function Curso({ courses, completedLessons, onToggleComplete }: CursoProp
       </div>
 
       <CertificateModal
-  isOpen={certOpen}
-  onClose={() => setCertOpen(false)}
-  courseName={course.name}
-  professor={certificateProfessor}
-/>
+        isOpen={certOpen}
+        onClose={() => setCertOpen(false)}
+        courseName={course.name}
+        professor={certificateProfessor}
+      />
     </section>
   );
 }

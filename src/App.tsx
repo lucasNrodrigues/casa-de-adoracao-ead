@@ -6,29 +6,31 @@ import { Navbar } from './components/Navbar';
 import { EnrollModal } from './components/EnrollModal';
 import { AdminModal } from './components/AdminModal';
 import { StudentAuthModal } from './components/StudentAuthModal';
+import { Agenda } from './components/Agenda';
 import { Home } from './pages/Home';
 import { Curso } from './pages/Curso';
 import { Sobre } from './components/Sobre';
 
 const PROGRESS_KEY = 'casa_adoracao_completed_lessons';
 
+function readLocalProgress(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '[]');
+  } catch {
+    return [];
+  }
+}
+
 export default function App() {
   const [courses, setCourses] = useState<Course[]>(COURSES);
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
-
-  const [completedLessons, setCompletedLessons] = useState<string[]>(() => {
-    try {
-      return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '[]');
-    } catch {
-      return [];
-    }
-  });
+  const [completedLessons, setCompletedLessons] = useState<string[]>(readLocalProgress);
 
   const [enrollOpen, setEnrollOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false); 
+  const [isAdmin, setIsAdmin] = useState(false);
 
   const loadCourses = useCallback(async () => {
     const [{ data: courseRows }, { data: lessonRows }] = await Promise.all([
@@ -84,9 +86,7 @@ export default function App() {
       const user = data.session?.user ?? null;
       setUserId(user?.id ?? null);
       setUserEmail(user?.email ?? null);
-      if (user) {
-        loadProgress(user.id);
-      }
+      if (user) loadProgress(user.id);
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -96,11 +96,7 @@ export default function App() {
       if (user) {
         loadProgress(user.id);
       } else {
-        try {
-          setCompletedLessons(JSON.parse(localStorage.getItem(PROGRESS_KEY) || '[]'));
-        } catch {
-          setCompletedLessons([]);
-        }
+        setCompletedLessons(readLocalProgress());
       }
     });
 
@@ -120,23 +116,25 @@ export default function App() {
     };
   }, [loadCourses, loadProgress]);
 
+  // Verifica se o usuário logado é admin
+  useEffect(() => {
+    setIsAdmin(false);
+    if (!userId) return;
+
+    let ativo = true;
+    supabase.rpc('is_admin').then(({ data }) => {
+      if (ativo) setIsAdmin(data === true);
+    });
+    return () => {
+      ativo = false;
+    };
+  }, [userId]);
+
   useEffect(() => {
     if (!userId) {
       localStorage.setItem(PROGRESS_KEY, JSON.stringify(completedLessons));
     }
   }, [completedLessons, userId]);
-
-  // NOVO: verifica se o usuário logado é admin
-useEffect(() => {
-  setIsAdmin(false);
-  if (!userId) return;
-
-  let ativo = true;
-  supabase.rpc('is_admin').then(({ data }) => {
-    if (ativo) setIsAdmin(data === true);
-  });
-  return () => { ativo = false; };
-}, [userId]);
 
   async function handleToggleComplete(lessonId: string) {
     const alreadyDone = completedLessons.includes(lessonId);
@@ -161,33 +159,36 @@ useEffect(() => {
   }
 
   async function handleLogoutStudent() {
-  setUserId(null);
-  setUserEmail(null);
-  await supabase.auth.signOut({ scope: 'local' });
-}
+    setUserId(null);
+    setUserEmail(null);
+    await supabase.auth.signOut({ scope: 'local' });
+  }
 
   return (
     <BrowserRouter>
       <div className="min-h-screen flex flex-col">
         <Navbar
-  onOpenEnroll={() => setEnrollOpen(true)}
-  onOpenAdmin={() => setAdminOpen(true)}
-  userEmail={userEmail}
-  onOpenAuth={() => setAuthOpen(true)}
-  onLogout={handleLogoutStudent}
-  isAdmin={isAdmin}
-/>
+          onOpenEnroll={() => setEnrollOpen(true)}
+          onOpenAdmin={() => setAdminOpen(true)}
+          userEmail={userEmail}
+          onOpenAuth={() => setAuthOpen(true)}
+          onLogout={handleLogoutStudent}
+          isAdmin={isAdmin}
+        />
 
         <main className="flex-1">
           <Routes>
             <Route
               path="/"
               element={
-                <Home
-                  courses={courses}
-                  completedLessons={completedLessons}
-                  onOpenEnroll={() => setEnrollOpen(true)}
-                />
+                <>
+                  <Home
+                    courses={courses}
+                    completedLessons={completedLessons}
+                    onOpenEnroll={() => setEnrollOpen(true)}
+                  />
+                  <Agenda courses={courses} isAdmin={isAdmin} />
+                </>
               }
             />
             <Route
@@ -197,6 +198,8 @@ useEffect(() => {
                   courses={courses}
                   completedLessons={completedLessons}
                   onToggleComplete={handleToggleComplete}
+                  userId={userId}
+                  isAdmin={isAdmin}
                 />
               }
             />
@@ -210,13 +213,10 @@ useEffect(() => {
 
         <EnrollModal isOpen={enrollOpen} onClose={() => setEnrollOpen(false)} />
 
-        <StudentAuthModal
-          isOpen={authOpen}
-          onClose={() => setAuthOpen(false)}
-        />
+        <StudentAuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
 
         <AdminModal
-          isOpen={adminOpen}
+          isOpen={adminOpen && isAdmin}
           onClose={() => setAdminOpen(false)}
           courses={courses}
           onReloadCourses={loadCourses}
