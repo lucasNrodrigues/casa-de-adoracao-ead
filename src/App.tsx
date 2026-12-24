@@ -28,6 +28,7 @@ export default function App() {
   const [enrollOpen, setEnrollOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false); 
 
   const loadCourses = useCallback(async () => {
     const [{ data: courseRows }, { data: lessonRows }] = await Promise.all([
@@ -125,6 +126,18 @@ export default function App() {
     }
   }, [completedLessons, userId]);
 
+  // NOVO: verifica se o usuário logado é admin
+useEffect(() => {
+  setIsAdmin(false);
+  if (!userId) return;
+
+  let ativo = true;
+  supabase.rpc('is_admin').then(({ data }) => {
+    if (ativo) setIsAdmin(data === true);
+  });
+  return () => { ativo = false; };
+}, [userId]);
+
   async function handleToggleComplete(lessonId: string) {
     const alreadyDone = completedLessons.includes(lessonId);
 
@@ -161,8 +174,7 @@ export default function App() {
           onOpenAdmin={() => setAdminOpen(true)}
           userEmail={userEmail}
           onOpenAuth={() => setAuthOpen(true)}
-          onLogout={handleLogoutStudent}
-        />
+          onLogout={handleLogoutStudent} isAdmin={false}        />
 
         <main className="flex-1">
           <Routes>

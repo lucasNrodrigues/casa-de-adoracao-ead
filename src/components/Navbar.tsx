@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 
 interface NavbarProps {
+  isAdmin: boolean;
   onOpenEnroll: () => void;
   onOpenAdmin: () => void;
   userEmail: string | null;
@@ -10,6 +11,7 @@ interface NavbarProps {
 }
 
 export function Navbar({
+  isAdmin,
   onOpenEnroll,
   onOpenAdmin,
   userEmail,
@@ -83,13 +85,15 @@ export function Navbar({
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={onOpenAdmin}
-            className="hidden sm:inline-flex px-3 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold border border-gold-500/35 bg-espresso-900 text-gold-300 hover:bg-espresso-800 transition whitespace-nowrap"
-          >
-            Admin
-          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={onOpenAdmin}
+              className="hidden sm:inline-flex px-3 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold border border-gold-500/35 bg-espresso-900 text-gold-300 hover:bg-espresso-800 transition whitespace-nowrap"
+            >
+              Admin
+            </button>
+          )}
 
           <button
             type="button"
@@ -154,16 +158,18 @@ export function Navbar({
           >
             Sobre
           </Link>
-          <button
-            type="button"
-            onClick={() => {
-              setMenuOpen(false);
-              onOpenAdmin();
-            }}
-            className="sm:hidden text-left py-1 text-gold-300 font-semibold border-t border-gold-500/15 pt-2"
-          >
-            Admin
-          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                onOpenAdmin();
+              }}
+              className="sm:hidden text-left py-1 text-gold-300 font-semibold border-t border-gold-500/15 pt-2"
+            >
+              Admin
+            </button>
+          )}
         </div>
       )}
     </header>
