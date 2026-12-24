@@ -170,11 +170,13 @@ useEffect(() => {
     <BrowserRouter>
       <div className="min-h-screen flex flex-col">
         <Navbar
-          onOpenEnroll={() => setEnrollOpen(true)}
-          onOpenAdmin={() => setAdminOpen(true)}
-          userEmail={userEmail}
-          onOpenAuth={() => setAuthOpen(true)}
-          onLogout={handleLogoutStudent} isAdmin={false}        />
+  onOpenEnroll={() => setEnrollOpen(true)}
+  onOpenAdmin={() => setAdminOpen(true)}
+  userEmail={userEmail}
+  onOpenAuth={() => setAuthOpen(true)}
+  onLogout={handleLogoutStudent}
+  isAdmin={isAdmin}
+/>
 
         <main className="flex-1">
           <Routes>
