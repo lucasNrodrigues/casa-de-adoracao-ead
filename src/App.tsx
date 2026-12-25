@@ -11,6 +11,7 @@ import { Home } from './pages/Home';
 import { Curso } from './pages/Curso';
 import { Sobre } from './components/Sobre';
 import { RedefinirSenha } from './pages/RedefinirSenha';
+import { DuvidasPendentes } from './components/DuvidasPendentes';
 
 const PROGRESS_KEY = 'casa_adoracao_completed_lessons';
 
@@ -189,6 +190,7 @@ export default function App() {
                     onOpenEnroll={() => setEnrollOpen(true)}
                   />
                   <Agenda courses={courses} isAdmin={isAdmin} />
+                  <DuvidasPendentes isAdmin={isAdmin} />
                 </>
               }
             />
