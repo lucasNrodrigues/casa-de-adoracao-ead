@@ -53,34 +53,38 @@ export function Perfil({
   const [passError, setPassError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!userId) {
-      setLoading(false);
-      return;
-    }
+  if (!userId) {
+    setLoading(false);
+    return;
+  }
 
-    let active = true;
-    setLoading(true);
+  let active = true;
+  setLoading(true);
 
-    supabase
+  async function loadProfile() {
+    const { data } = await supabase
       .from('profiles')
       .select('full_name, phone, main_instrument, avatar_url')
       .eq('id', userId)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!active) return;
-        if (data) {
-          setFullName(data.full_name || '');
-          setPhone(data.phone || '');
-          setMainInstrument(data.main_instrument || '');
-          setAvatarUrl(data.avatar_url || '');
-        }
-        setLoading(false);
-      });
+      .maybeSingle();
 
-    return () => {
-      active = false;
-    };
-  }, [userId]);
+    if (!active) return;
+
+    if (data) {
+      setFullName(data.full_name || '');
+      setPhone(data.phone || '');
+      setMainInstrument(data.main_instrument || '');
+      setAvatarUrl(data.avatar_url || '');
+    }
+    setLoading(false);
+  }
+
+  loadProfile();
+
+  return () => {
+    active = false;
+  };
+}, [userId]);
 
   if (!userId) {
     return (
