@@ -27,8 +27,9 @@ export function Curso({
   const [lessonIndex, setLessonIndex] = useState(0);
   const [certOpen, setCertOpen] = useState(false);
 
-  useEffect(() => {
-    setLessonIndex(0);
+    useEffect(() => {
+    const i = course?.lessons.findIndex((l) => !completedLessons.includes(l.id)) ?? 0;
+    setLessonIndex(Math.max(0, i));
     window.scrollTo(0, 0);
   }, [slug]);
 

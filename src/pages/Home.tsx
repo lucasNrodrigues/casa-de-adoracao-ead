@@ -18,6 +18,11 @@ export function Home({ courses, completedLessons, onOpenEnroll }: HomeProps) {
       ? courses
       : courses.filter((c) => c.category === activeFilter);
 
+  const emAndamento = courses.find((c) => {
+  const feitas = c.lessons.filter((l) => completedLessons.includes(l.id)).length;
+  return feitas > 0 && feitas < c.lessons.length;
+});
+
   return (
     <>
       <section className="relative overflow-hidden border-b border-gold-500/15">
@@ -28,26 +33,40 @@ export function Home({ courses, completedLessons, onOpenEnroll }: HomeProps) {
               Venha descobrir o seu talento!
             </span>
             <h1 className="font-display text-3xl sm:text-5xl font-bold leading-tight mb-3">
-              Reino de Sacerdotes,{' '}
+              Reino de Sacerdotes,{" "}
               <span className="gold-text">aprenda a louvar com excelência</span>
             </h1>
             <p className="text-amber-100/75 text-sm sm:text-base max-w-xl">
-              Escolha um curso abaixo para abrir a sala de aula dedicada com vídeos do YouTube e acompanhamento do seu progresso.
+              Escolha um curso abaixo para abrir a sala de aula dedicada com
+              vídeos do YouTube e acompanhamento do seu progresso.
             </p>
           </div>
+
+          {emAndamento && (
+            <Link
+              to={`/curso/${emAndamento.id}`}
+              className="inline-block mt-4 gold-gradient text-espresso-950 font-bold px-5 py-2.5 rounded-full text-sm"
+            >
+              Continuar o curso de {emAndamento.name}
+            </Link>
+          )}
 
           <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
             <div className="bg-espresso-900 border border-gold-500/20 rounded-xl px-4 py-3">
               <div className="text-amber-100/60 text-[11px] uppercase tracking-wider">
                 Modalidade
               </div>
-              <div className="font-semibold text-gold-300">Semipresencial / EAD</div>
+              <div className="font-semibold text-gold-300">
+                Semipresencial / EAD
+              </div>
             </div>
             <div className="bg-espresso-900 border border-gold-500/20 rounded-xl px-4 py-3">
               <div className="text-amber-100/60 text-[11px] uppercase tracking-wider">
                 Local
               </div>
-              <div className="font-semibold text-amber-50">Major Sales - RN</div>
+              <div className="font-semibold text-amber-50">
+                Major Sales - RN
+              </div>
             </div>
           </div>
         </div>
@@ -73,8 +92,8 @@ export function Home({ courses, completedLessons, onOpenEnroll }: HomeProps) {
                   onClick={() => setActiveFilter(cat)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition border ${
                     isActive
-                      ? 'gold-gradient text-espresso-950 border-transparent'
-                      : 'bg-espresso-900 text-amber-100/80 border-gold-500/20 hover:border-gold-400'
+                      ? "gold-gradient text-espresso-950 border-transparent"
+                      : "bg-espresso-900 text-amber-100/80 border-gold-500/20 hover:border-gold-400"
                   }`}
                 >
                   {cat}
@@ -87,7 +106,7 @@ export function Home({ courses, completedLessons, onOpenEnroll }: HomeProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredCourses.map((course) => {
             const doneCount = course.lessons.filter((l) =>
-              completedLessons.includes(l.id)
+              completedLessons.includes(l.id),
             ).length;
             return (
               <Link
@@ -101,13 +120,16 @@ export function Home({ courses, completedLessons, onOpenEnroll }: HomeProps) {
                       {course.category}
                     </span>
                     <span className="text-xs text-amber-100/60">
-                      {course.lessons.length} aulas
+                      {course.lessons.length}{" "}
+                      {course.lessons.length === 1 ? "aula" : "aulas"}
                     </span>
                   </div>
                   <h3 className="font-display text-xl font-bold text-amber-50 mb-1 group-hover:text-gold-300 transition">
                     {course.name}
                   </h3>
-                  <p className="text-xs text-gold-400/90 mb-2">{course.professor}</p>
+                  <p className="text-xs text-gold-400/90 mb-2">
+                    {course.professor}
+                  </p>
                   <p className="text-sm text-amber-100/70 leading-relaxed">
                     {course.description}
                   </p>
@@ -137,7 +159,8 @@ export function Home({ courses, completedLessons, onOpenEnroll }: HomeProps) {
               Quer tirar dúvidas ou garantir sua vaga?
             </h3>
             <p className="text-sm text-amber-100/75 mt-1">
-              Igreja Casa de Adoração em Major Sales, com aulas presenciais e online.
+              Igreja Casa de Adoração em Major Sales, com aulas presenciais e
+              online.
             </p>
           </div>
           <button

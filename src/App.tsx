@@ -10,6 +10,7 @@ import { Agenda } from './components/Agenda';
 import { Home } from './pages/Home';
 import { Curso } from './pages/Curso';
 import { Sobre } from './components/Sobre';
+import { RedefinirSenha } from './pages/RedefinirSenha';
 
 const PROGRESS_KEY = 'casa_adoracao_completed_lessons';
 
@@ -204,6 +205,7 @@ export default function App() {
               }
             />
             <Route path="/sobre" element={<Sobre />} />
+            <Route path="/redefinir-senha" element={<RedefinirSenha />} />
           </Routes>
         </main>
 

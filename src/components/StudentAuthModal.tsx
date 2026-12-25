@@ -1,6 +1,6 @@
-import { useState, FormEvent } from 'react';
-import { X, LogIn, UserPlus } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { useState, FormEvent } from "react";
+import { X, LogIn, UserPlus } from "lucide-react";
+import { supabase } from "../lib/supabase";
 
 interface StudentAuthModalProps {
   isOpen: boolean;
@@ -13,10 +13,10 @@ export function StudentAuthModal({
   onClose,
   onSuccess,
 }: StudentAuthModalProps) {
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -29,7 +29,7 @@ export function StudentAuthModal({
     setErrorMsg(null);
     setSuccessMsg(null);
 
-    if (mode === 'login') {
+    if (mode === "login") {
       const { error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
@@ -37,11 +37,11 @@ export function StudentAuthModal({
 
       setLoading(false);
       if (error) {
-        setErrorMsg('E-mail ou senha inválidos.');
+        setErrorMsg("E-mail ou senha inválidos.");
         return;
       }
 
-      setPassword('');
+      setPassword("");
       onSuccess?.();
       onClose();
     } else {
@@ -58,24 +58,38 @@ export function StudentAuthModal({
       setLoading(false);
       if (error) {
         setErrorMsg(
-          error.message.includes('already registered')
-            ? 'Este e-mail já está cadastrado. Tente entrar.'
-            : 'Não foi possível criar a conta. Use uma senha com pelo menos 6 caracteres.'
+          error.message.includes("already registered")
+            ? "Este e-mail já está cadastrado. Tente entrar."
+            : "Não foi possível criar a conta. Use uma senha com pelo menos 6 caracteres.",
         );
         return;
       }
 
-      setPassword('');
+      setPassword("");
       if (data.session) {
         onSuccess?.();
         onClose();
       } else {
         setSuccessMsg(
-          'Conta criada! Verifique seu e-mail para confirmar o cadastro e depois faça login.'
+          "Conta criada! Verifique seu e-mail para confirmar o cadastro e depois faça login.",
         );
-        setMode('login');
+        setMode("login");
       }
     }
+  }
+
+  async function recuperarSenha() {
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    if (!email.trim()) return setErrorMsg("Digite seu e-mail primeiro.");
+
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/redefinir-senha`,
+    });
+
+    if (error)
+      return setErrorMsg("Não foi possível enviar o e-mail. Tente mais tarde.");
+    setSuccessMsg("Se o e-mail estiver cadastrado, você receberá um link.");
   }
 
   return (
@@ -84,12 +98,12 @@ export function StudentAuthModal({
         <div className="flex items-start justify-between gap-4 mb-5">
           <div>
             <h3 className="font-display text-xl font-bold text-gold-300">
-              {mode === 'login' ? 'Área do Aluno' : 'Criar Conta'}
+              {mode === "login" ? "Área do Aluno" : "Criar Conta"}
             </h3>
             <p className="text-xs text-amber-100/70">
-              {mode === 'login'
-                ? 'Entre para salvar e acompanhar seu progresso em qualquer aparelho.'
-                : 'Cadastre-se para salvar suas aulas concluídas e emitir certificados.'}
+              {mode === "login"
+                ? "Entre para salvar e acompanhar seu progresso em qualquer aparelho."
+                : "Cadastre-se para salvar suas aulas concluídas e emitir certificados."}
             </p>
           </div>
           <button
@@ -107,14 +121,14 @@ export function StudentAuthModal({
           <button
             type="button"
             onClick={() => {
-              setMode('login');
+              setMode("login");
               setErrorMsg(null);
               setSuccessMsg(null);
             }}
             className={`py-2 rounded-lg text-xs font-semibold transition inline-flex items-center justify-center gap-1.5 ${
-              mode === 'login'
-                ? 'gold-gradient text-espresso-950'
-                : 'text-amber-100/70 hover:text-gold-300'
+              mode === "login"
+                ? "gold-gradient text-espresso-950"
+                : "text-amber-100/70 hover:text-gold-300"
             }`}
           >
             <LogIn className="w-3.5 h-3.5" /> Entrar
@@ -122,14 +136,14 @@ export function StudentAuthModal({
           <button
             type="button"
             onClick={() => {
-              setMode('signup');
+              setMode("signup");
               setErrorMsg(null);
               setSuccessMsg(null);
             }}
             className={`py-2 rounded-lg text-xs font-semibold transition inline-flex items-center justify-center gap-1.5 ${
-              mode === 'signup'
-                ? 'gold-gradient text-espresso-950'
-                : 'text-amber-100/70 hover:text-gold-300'
+              mode === "signup"
+                ? "gold-gradient text-espresso-950"
+                : "text-amber-100/70 hover:text-gold-300"
             }`}
           >
             <UserPlus className="w-3.5 h-3.5" /> Criar conta
@@ -137,7 +151,7 @@ export function StudentAuthModal({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {mode === 'signup' && (
+          {mode === "signup" && (
             <div>
               <label className="block text-xs text-amber-100/80 mb-1">
                 Nome completo
@@ -154,7 +168,9 @@ export function StudentAuthModal({
           )}
 
           <div>
-            <label className="block text-xs text-amber-100/80 mb-1">E-mail</label>
+            <label className="block text-xs text-amber-100/80 mb-1">
+              E-mail
+            </label>
             <input
               type="email"
               required
@@ -166,7 +182,9 @@ export function StudentAuthModal({
           </div>
 
           <div>
-            <label className="block text-xs text-amber-100/80 mb-1">Senha</label>
+            <label className="block text-xs text-amber-100/80 mb-1">
+              Senha
+            </label>
             <input
               type="password"
               required
@@ -178,6 +196,16 @@ export function StudentAuthModal({
             />
           </div>
 
+          {mode === "login" && (
+            <button
+              type="button"
+              onClick={recuperarSenha}
+              className="text-xs text-gold-300"
+            >
+              Esqueci minha senha
+            </button>
+          )}
+
           {errorMsg && <p className="text-xs text-red-400">{errorMsg}</p>}
           {successMsg && <p className="text-xs text-gold-400">{successMsg}</p>}
 
@@ -187,10 +215,10 @@ export function StudentAuthModal({
             className="w-full gold-gradient text-espresso-950 font-bold py-2.5 rounded-xl hover:brightness-110 transition disabled:opacity-60"
           >
             {loading
-              ? 'Aguarde...'
-              : mode === 'login'
-                ? 'Entrar'
-                : 'Criar minha conta'}
+              ? "Aguarde..."
+              : mode === "login"
+                ? "Entrar"
+                : "Criar minha conta"}
           </button>
         </form>
       </div>
