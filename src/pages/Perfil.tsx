@@ -70,23 +70,20 @@ export function Perfil({
 
       if (!active) return;
 
-      if (data && !error) {
-        setFullName(data.full_name || '');
-        setPhone(data.phone || '');
-        setMainInstrument(data.main_instrument || '');
-        setAvatarUrl(data.avatar_url || '');
+      if (error) {
+        console.error('Erro ao carregar perfil:', error);
+        setProfileError('Não foi possível carregar seus dados de perfil.');
         setLoading(false);
         return;
       }
 
-      const { data: authData } = await supabase.auth.getUser();
-      if (!active) return;
+      if (data) {
+        setFullName(data.full_name || '');
+        setPhone(data.phone || '');
+        setMainInstrument(data.main_instrument || '');
+        setAvatarUrl(data.avatar_url || '');
+      }
 
-      const meta = authData.user?.user_metadata || {};
-      setFullName(meta.full_name || '');
-      setPhone(meta.phone || '');
-      setMainInstrument(meta.main_instrument || '');
-      setAvatarUrl(meta.avatar_url || '');
       setLoading(false);
     }
 
@@ -105,10 +102,10 @@ export function Perfil({
             <User className="w-7 h-7 text-gold-300" />
           </div>
           <h1 className="font-display text-2xl font-bold text-gold-300">
-            Aceda ao seu perfil
+            Acesse seu perfil
           </h1>
           <p className="text-sm text-amber-100/70">
-            Entre na sua conta de aluno para editar os seus dados e acompanhar o progresso em qualquer dispositivo.
+            Entre na sua conta de aluno para editar seus dados e acompanhar seu progresso em qualquer dispositivo.
           </p>
           <button
             type="button"
@@ -141,7 +138,7 @@ export function Perfil({
     e.target.value = '';
 
     if (uploadError) {
-      setProfileError('Não foi possível enviar a foto. Tente novamente mais tarde.');
+      setProfileError('Não foi possível enviar a foto. Verifique o bucket "avatars" no Supabase.');
       return;
     }
 
@@ -150,7 +147,7 @@ export function Perfil({
       .getPublicUrl(filePath);
 
     setAvatarUrl(publicData.publicUrl);
-    setProfileMsg('Foto carregada! Clique em "Guardar perfil" para confirmar.');
+    setProfileMsg('Foto carregada! Clique em "Salvar perfil" para confirmar.');
   }
 
   async function handleSaveProfile(e: FormEvent) {
@@ -161,17 +158,12 @@ export function Perfil({
     setProfileMsg(null);
     setProfileError(null);
 
-    const cleanName = fullName.trim() || null;
-    const cleanPhone = phone.trim() || null;
-    const cleanInstrument = mainInstrument.trim() || null;
-    const cleanAvatar = avatarUrl.trim() || null;
-
     const payload = {
       id: userId,
-      full_name: cleanName,
-      phone: cleanPhone,
-      main_instrument: cleanInstrument,
-      avatar_url: cleanAvatar,
+      full_name: fullName.trim() || null,
+      phone: phone.trim() || null,
+      main_instrument: mainInstrument.trim() || null,
+      avatar_url: avatarUrl.trim() || null,
       updated_at: new Date().toISOString(),
     };
 
@@ -179,20 +171,11 @@ export function Perfil({
       .from('profiles')
       .upsert(payload, { onConflict: 'id' });
 
-    const { error: metaError } = await supabase.auth.updateUser({
-      data: {
-        full_name: cleanName,
-        phone: cleanPhone,
-        main_instrument: cleanInstrument,
-        avatar_url: cleanAvatar,
-      },
-    });
-
     setSaving(false);
 
-    if (error && metaError) {
-      console.error('Erro ao guardar perfil:', error, metaError);
-      setProfileError('Não foi possível guardar o perfil. Tente novamente.');
+    if (error) {
+      console.error('Erro ao salvar perfil:', error);
+      setProfileError(`Erro ao salvar (${error.code || 'Supabase'}): ${error.message}`);
       return;
     }
 
@@ -205,7 +188,7 @@ export function Perfil({
     setPassError(null);
 
     if (newPassword !== confirmPassword) {
-      setPassError('As palavras-passe não coincidem.');
+      setPassError('As senhas não conferem.');
       return;
     }
 
@@ -214,13 +197,13 @@ export function Perfil({
     setSavingPass(false);
 
     if (error) {
-      setPassError('Não foi possível alterar a palavra-passe. Tente novamente.');
+      setPassError('Não foi possível alterar a senha. Tente novamente.');
       return;
     }
 
     setNewPassword('');
     setConfirmPassword('');
-    setPassMsg('Palavra-passe alterada com sucesso!');
+    setPassMsg('Senha alterada com sucesso!');
   }
 
   async function handleLogoutClick() {
@@ -322,7 +305,7 @@ export function Perfil({
             </h2>
 
             {loading ? (
-              <p className="text-sm text-amber-100/60">A carregar os seus dados...</p>
+              <p className="text-sm text-amber-100/60">Carregando seus dados...</p>
             ) : (
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -334,7 +317,7 @@ export function Perfil({
                       type="text"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      placeholder="O seu nome"
+                      placeholder="Seu nome"
                       className="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3.5 py-2.5 text-sm text-amber-50 focus:outline-none focus:border-gold-400"
                     />
                   </div>
@@ -383,7 +366,7 @@ export function Perfil({
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold gold-gradient text-espresso-950 hover:brightness-110 transition disabled:opacity-60"
                   >
                     <Save className="w-4 h-4" />
-                    {saving ? 'A guardar...' : uploading ? 'A enviar foto...' : 'Guardar perfil'}
+                    {saving ? 'Salvando...' : uploading ? 'Enviando foto...' : 'Salvar perfil'}
                   </button>
                 </div>
               </>
@@ -397,7 +380,7 @@ export function Perfil({
             <div className="flex items-center gap-2">
               <KeyRound className="w-4 h-4 text-gold-300" />
               <h2 className="font-display text-lg font-bold text-gold-300">
-                Alterar palavra-passe
+                Alterar senha
               </h2>
             </div>
 
@@ -408,7 +391,7 @@ export function Perfil({
                 minLength={6}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Nova palavra-passe (mín. 6 caracteres)"
+                placeholder="Nova senha (mín. 6 caracteres)"
                 className="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3.5 py-2.5 text-sm text-amber-50 focus:outline-none focus:border-gold-400"
               />
               <input
@@ -417,7 +400,7 @@ export function Perfil({
                 minLength={6}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Confirmar nova palavra-passe"
+                placeholder="Confirmar nova senha"
                 className="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3.5 py-2.5 text-sm text-amber-50 focus:outline-none focus:border-gold-400"
               />
             </div>
@@ -431,7 +414,7 @@ export function Perfil({
                 disabled={savingPass}
                 className="px-5 py-2 rounded-xl text-sm font-semibold border border-gold-500/40 bg-espresso-800 text-gold-300 hover:bg-gold-500 hover:text-espresso-950 transition disabled:opacity-60"
               >
-                {savingPass ? 'A atualizar...' : 'Atualizar palavra-passe'}
+                {savingPass ? 'Atualizando...' : 'Atualizar senha'}
               </button>
             </div>
           </form>
@@ -439,7 +422,7 @@ export function Perfil({
 
         <aside className="bg-espresso-900 border border-gold-500/20 rounded-2xl p-6 space-y-4 h-fit">
           <h2 className="font-display text-lg font-bold text-gold-300">
-            Os meus cursos
+            Meus cursos
           </h2>
 
           <div className="space-y-3">
