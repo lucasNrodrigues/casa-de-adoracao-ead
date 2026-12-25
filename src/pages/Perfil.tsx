@@ -105,10 +105,10 @@ export function Perfil({
             <User className="w-7 h-7 text-gold-300" />
           </div>
           <h1 className="font-display text-2xl font-bold text-gold-300">
-            Acesse seu perfil
+            Aceda ao seu perfil
           </h1>
           <p className="text-sm text-amber-100/70">
-            Entre na sua conta de aluno para editar seus dados e acompanhar seu progresso em qualquer dispositivo.
+            Entre na sua conta de aluno para editar os seus dados e acompanhar o progresso em qualquer dispositivo.
           </p>
           <button
             type="button"
@@ -141,9 +141,7 @@ export function Perfil({
     e.target.value = '';
 
     if (uploadError) {
-      setProfileError(
-        `Não foi possível enviar a foto (${uploadError.message}). Verifique o bucket "avatars" no Supabase.`
-      );
+      setProfileError('Não foi possível enviar a foto. Tente novamente mais tarde.');
       return;
     }
 
@@ -152,7 +150,7 @@ export function Perfil({
       .getPublicUrl(filePath);
 
     setAvatarUrl(publicData.publicUrl);
-    setProfileMsg('Foto carregada! Clique em "Salvar perfil" para confirmar.');
+    setProfileMsg('Foto carregada! Clique em "Guardar perfil" para confirmar.');
   }
 
   async function handleSaveProfile(e: FormEvent) {
@@ -181,20 +179,6 @@ export function Perfil({
       .from('profiles')
       .upsert(payload, { onConflict: 'id' });
 
-    if (!error) {
-      await supabase.auth.updateUser({
-        data: {
-          full_name: cleanName,
-          phone: cleanPhone,
-          main_instrument: cleanInstrument,
-          avatar_url: cleanAvatar,
-        },
-      });
-      setSaving(false);
-      setProfileMsg('Perfil atualizado com sucesso!');
-      return;
-    }
-
     const { error: metaError } = await supabase.auth.updateUser({
       data: {
         full_name: cleanName,
@@ -206,17 +190,13 @@ export function Perfil({
 
     setSaving(false);
 
-    if (metaError) {
-      console.error('Erro ao salvar perfil:', error, metaError);
-      setProfileError(
-        `Erro ao salvar (${error.code || 'Supabase'}): ${error.message}`
-      );
+    if (error && metaError) {
+      console.error('Erro ao guardar perfil:', error, metaError);
+      setProfileError('Não foi possível guardar o perfil. Tente novamente.');
       return;
     }
 
-    setProfileMsg(
-      'Dados salvos na sua conta! A tabela profiles ainda está fora do cache do Supabase (PGRST205), mas nada se perdeu.'
-    );
+    setProfileMsg('Perfil atualizado com sucesso!');
   }
 
   async function handleChangePassword(e: FormEvent) {
@@ -225,7 +205,7 @@ export function Perfil({
     setPassError(null);
 
     if (newPassword !== confirmPassword) {
-      setPassError('As senhas não conferem.');
+      setPassError('As palavras-passe não coincidem.');
       return;
     }
 
@@ -234,13 +214,13 @@ export function Perfil({
     setSavingPass(false);
 
     if (error) {
-      setPassError('Não foi possível alterar a senha. Tente novamente.');
+      setPassError('Não foi possível alterar a palavra-passe. Tente novamente.');
       return;
     }
 
     setNewPassword('');
     setConfirmPassword('');
-    setPassMsg('Senha alterada com sucesso!');
+    setPassMsg('Palavra-passe alterada com sucesso!');
   }
 
   async function handleLogoutClick() {
@@ -342,7 +322,7 @@ export function Perfil({
             </h2>
 
             {loading ? (
-              <p className="text-sm text-amber-100/60">Carregando seus dados...</p>
+              <p className="text-sm text-amber-100/60">A carregar os seus dados...</p>
             ) : (
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -354,7 +334,7 @@ export function Perfil({
                       type="text"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      placeholder="Seu nome"
+                      placeholder="O seu nome"
                       className="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3.5 py-2.5 text-sm text-amber-50 focus:outline-none focus:border-gold-400"
                     />
                   </div>
@@ -403,7 +383,7 @@ export function Perfil({
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold gold-gradient text-espresso-950 hover:brightness-110 transition disabled:opacity-60"
                   >
                     <Save className="w-4 h-4" />
-                    {saving ? 'Salvando...' : uploading ? 'Enviando foto...' : 'Salvar perfil'}
+                    {saving ? 'A guardar...' : uploading ? 'A enviar foto...' : 'Guardar perfil'}
                   </button>
                 </div>
               </>
@@ -417,7 +397,7 @@ export function Perfil({
             <div className="flex items-center gap-2">
               <KeyRound className="w-4 h-4 text-gold-300" />
               <h2 className="font-display text-lg font-bold text-gold-300">
-                Alterar senha
+                Alterar palavra-passe
               </h2>
             </div>
 
@@ -428,7 +408,7 @@ export function Perfil({
                 minLength={6}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Nova senha (mín. 6 caracteres)"
+                placeholder="Nova palavra-passe (mín. 6 caracteres)"
                 className="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3.5 py-2.5 text-sm text-amber-50 focus:outline-none focus:border-gold-400"
               />
               <input
@@ -437,7 +417,7 @@ export function Perfil({
                 minLength={6}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Confirmar nova senha"
+                placeholder="Confirmar nova palavra-passe"
                 className="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3.5 py-2.5 text-sm text-amber-50 focus:outline-none focus:border-gold-400"
               />
             </div>
@@ -451,7 +431,7 @@ export function Perfil({
                 disabled={savingPass}
                 className="px-5 py-2 rounded-xl text-sm font-semibold border border-gold-500/40 bg-espresso-800 text-gold-300 hover:bg-gold-500 hover:text-espresso-950 transition disabled:opacity-60"
               >
-                {savingPass ? 'Atualizando...' : 'Atualizar senha'}
+                {savingPass ? 'A atualizar...' : 'Atualizar palavra-passe'}
               </button>
             </div>
           </form>
@@ -459,7 +439,7 @@ export function Perfil({
 
         <aside className="bg-espresso-900 border border-gold-500/20 rounded-2xl p-6 space-y-4 h-fit">
           <h2 className="font-display text-lg font-bold text-gold-300">
-            Meus cursos
+            Os meus cursos
           </h2>
 
           <div className="space-y-3">
