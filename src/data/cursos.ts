@@ -19,7 +19,7 @@ export interface Course {
   lessons: Lesson[];
 }
 
-export const WHATSAPP_NUMBER = "5584999999999";
+export const WHATSAPP_NUMBER = "5584998508650";
 export const WHATSAPP_GROUP = "https://chat.whatsapp.com/D0RWt9QqeLuD7f0RxEnY4L";
 
 export const COURSES: Course[] = [
