@@ -62,7 +62,7 @@ export function Perfil({
     setLoading(true);
 
     async function loadProfile() {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('profiles')
         .select('full_name, phone, main_instrument, avatar_url')
         .eq('id', userId)
@@ -70,12 +70,23 @@ export function Perfil({
 
       if (!active) return;
 
-      if (data) {
+      if (data && !error) {
         setFullName(data.full_name || '');
         setPhone(data.phone || '');
         setMainInstrument(data.main_instrument || '');
         setAvatarUrl(data.avatar_url || '');
+        setLoading(false);
+        return;
       }
+
+      const { data: authData } = await supabase.auth.getUser();
+      if (!active) return;
+
+      const meta = authData.user?.user_metadata || {};
+      setFullName(meta.full_name || '');
+      setPhone(meta.phone || '');
+      setMainInstrument(meta.main_instrument || '');
+      setAvatarUrl(meta.avatar_url || '');
       setLoading(false);
     }
 
@@ -152,12 +163,17 @@ export function Perfil({
     setProfileMsg(null);
     setProfileError(null);
 
+    const cleanName = fullName.trim() || null;
+    const cleanPhone = phone.trim() || null;
+    const cleanInstrument = mainInstrument.trim() || null;
+    const cleanAvatar = avatarUrl.trim() || null;
+
     const payload = {
       id: userId,
-      full_name: fullName.trim() || null,
-      phone: phone.trim() || null,
-      main_instrument: mainInstrument.trim() || null,
-      avatar_url: avatarUrl.trim() || null,
+      full_name: cleanName,
+      phone: cleanPhone,
+      main_instrument: cleanInstrument,
+      avatar_url: cleanAvatar,
       updated_at: new Date().toISOString(),
     };
 
@@ -165,17 +181,42 @@ export function Perfil({
       .from('profiles')
       .upsert(payload, { onConflict: 'id' });
 
+    if (!error) {
+      await supabase.auth.updateUser({
+        data: {
+          full_name: cleanName,
+          phone: cleanPhone,
+          main_instrument: cleanInstrument,
+          avatar_url: cleanAvatar,
+        },
+      });
+      setSaving(false);
+      setProfileMsg('Perfil atualizado com sucesso!');
+      return;
+    }
+
+    const { error: metaError } = await supabase.auth.updateUser({
+      data: {
+        full_name: cleanName,
+        phone: cleanPhone,
+        main_instrument: cleanInstrument,
+        avatar_url: cleanAvatar,
+      },
+    });
+
     setSaving(false);
 
-    if (error) {
-      console.error('Erro ao salvar perfil:', error);
+    if (metaError) {
+      console.error('Erro ao salvar perfil:', error, metaError);
       setProfileError(
         `Erro ao salvar (${error.code || 'Supabase'}): ${error.message}`
       );
       return;
     }
 
-    setProfileMsg('Perfil atualizado com sucesso!');
+    setProfileMsg(
+      'Dados salvos na sua conta! A tabela profiles ainda está fora do cache do Supabase (PGRST205), mas nada se perdeu.'
+    );
   }
 
   async function handleChangePassword(e: FormEvent) {
@@ -207,7 +248,6 @@ export function Perfil({
     navigate('/');
   }
 
-  // Cálculos de progresso
   const totalLessonsAll = courses.reduce((acc, c) => acc + c.lessons.length, 0);
   const doneLessonsAll = courses.reduce(
     (acc, c) => acc + c.lessons.filter((l) => completedLessons.includes(l.id)).length,
@@ -235,7 +275,6 @@ export function Perfil({
         </button>
       </div>
 
-      {/* Cabeçalho do perfil */}
       <div className="bg-espresso-900 border border-gold-500/20 rounded-2xl p-6 flex flex-col sm:flex-row items-center gap-5">
         <div className="relative shrink-0">
           <div className="w-24 h-24 rounded-full bg-espresso-950 border-2 border-gold-400/60 overflow-hidden flex items-center justify-center">
@@ -293,7 +332,6 @@ export function Perfil({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Coluna da esquerda: Dados pessoais + Senha */}
         <div className="lg:col-span-2 space-y-6">
           <form
             onSubmit={handleSaveProfile}
@@ -419,7 +457,6 @@ export function Perfil({
           </form>
         </div>
 
-        {/* Coluna da direita: Progresso por curso */}
         <aside className="bg-espresso-900 border border-gold-500/20 rounded-2xl p-6 space-y-4 h-fit">
           <h2 className="font-display text-lg font-bold text-gold-300">
             Meus cursos
