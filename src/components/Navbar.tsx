@@ -104,14 +104,24 @@ export function Navbar({
           </button>
 
           {userEmail ? (
-            <button
-              type="button"
-              onClick={onLogout}
-              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold border border-gold-500/25 bg-espresso-950 text-amber-100/80 hover:border-gold-400 hover:text-gold-300 transition whitespace-nowrap"
-              title={userEmail}
-            >
-              Sair
-            </button>
+            <>
+              <Link
+                to="/perfil"
+                onClick={() => setMenuOpen(false)}
+                className="hidden sm:inline-flex px-3 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold border border-gold-500/35 bg-espresso-900 text-gold-300 hover:border-gold-400 transition whitespace-nowrap"
+                title={userEmail}
+              >
+                Perfil
+              </Link>
+              <button
+                type="button"
+                onClick={onLogout}
+                className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold border border-gold-500/25 bg-espresso-950 text-amber-100/80 hover:border-gold-400 hover:text-gold-300 transition whitespace-nowrap"
+                title={userEmail}
+              >
+                Sair
+              </button>
+            </>
           ) : (
             <button
               type="button"
@@ -158,6 +168,15 @@ export function Navbar({
           >
             Sobre
           </Link>
+          {userEmail && (
+            <Link
+              to="/perfil"
+              onClick={() => setMenuOpen(false)}
+              className="py-1 text-gold-300 font-semibold border-t border-gold-500/15 pt-2 hover:text-gold-400 transition"
+            >
+              Meu perfil
+            </Link>
+          )}
           {isAdmin && (
             <button
               type="button"
