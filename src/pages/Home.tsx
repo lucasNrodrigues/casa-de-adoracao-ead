@@ -37,19 +37,19 @@ export function Home({ courses, completedLessons, onOpenEnroll }: HomeProps) {
               <span className="gold-text">aprenda a louvar com excelência</span>
             </h1>
             <p className="text-amber-100/75 text-sm sm:text-base max-w-xl">
-              Escolha um curso abaixo para abrir a sala de aula dedicada com
-              vídeos do YouTube e acompanhamento do seu progresso.
+              Escolha um curso abaixo para assistir às videoaulas e
+              acompanhar o seu progresso.
             </p>
-          </div>
 
-          {emAndamento && (
-            <Link
-              to={`/curso/${emAndamento.id}`}
-              className="inline-block mt-4 gold-gradient text-espresso-950 font-bold px-5 py-2.5 rounded-full text-sm"
-            >
-              Continuar o curso de {emAndamento.name}
-            </Link>
-          )}
+            {emAndamento && (
+              <Link
+                to={`/curso/${emAndamento.id}`}
+                className="inline-block mt-4 gold-gradient text-espresso-950 font-bold px-5 py-2.5 rounded-full text-sm"
+              >
+                Continuar o curso de {emAndamento.name}
+              </Link>
+            )}
+          </div>
 
           <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
             <div className="bg-espresso-900 border border-gold-500/20 rounded-xl px-4 py-3">
