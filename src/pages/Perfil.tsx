@@ -53,38 +53,38 @@ export function Perfil({
   const [passError, setPassError] = useState<string | null>(null);
 
   useEffect(() => {
-  if (!userId) {
-    setLoading(false);
-    return;
-  }
-
-  let active = true;
-  setLoading(true);
-
-  async function loadProfile() {
-    const { data } = await supabase
-      .from('profiles')
-      .select('full_name, phone, main_instrument, avatar_url')
-      .eq('id', userId)
-      .maybeSingle();
-
-    if (!active) return;
-
-    if (data) {
-      setFullName(data.full_name || '');
-      setPhone(data.phone || '');
-      setMainInstrument(data.main_instrument || '');
-      setAvatarUrl(data.avatar_url || '');
+    if (!userId) {
+      setLoading(false);
+      return;
     }
-    setLoading(false);
-  }
 
-  loadProfile();
+    let active = true;
+    setLoading(true);
 
-  return () => {
-    active = false;
-  };
-}, [userId]);
+    async function loadProfile() {
+      const { data } = await supabase
+        .from('profiles')
+        .select('full_name, phone, main_instrument, avatar_url')
+        .eq('id', userId)
+        .maybeSingle();
+
+      if (!active) return;
+
+      if (data) {
+        setFullName(data.full_name || '');
+        setPhone(data.phone || '');
+        setMainInstrument(data.main_instrument || '');
+        setAvatarUrl(data.avatar_url || '');
+      }
+      setLoading(false);
+    }
+
+    loadProfile();
+
+    return () => {
+      active = false;
+    };
+  }, [userId]);
 
   if (!userId) {
     return (
@@ -130,7 +130,9 @@ export function Perfil({
     e.target.value = '';
 
     if (uploadError) {
-      setProfileError('Não foi possível enviar a foto. Verifique o bucket "avatars" no Supabase.');
+      setProfileError(
+        `Não foi possível enviar a foto (${uploadError.message}). Verifique o bucket "avatars" no Supabase.`
+      );
       return;
     }
 
@@ -150,19 +152,26 @@ export function Perfil({
     setProfileMsg(null);
     setProfileError(null);
 
-    const { error } = await supabase.from('profiles').upsert({
+    const payload = {
       id: userId,
-      full_name: fullName.trim(),
-      phone: phone.trim(),
-      main_instrument: mainInstrument.trim(),
-      avatar_url: avatarUrl.trim(),
+      full_name: fullName.trim() || null,
+      phone: phone.trim() || null,
+      main_instrument: mainInstrument.trim() || null,
+      avatar_url: avatarUrl.trim() || null,
       updated_at: new Date().toISOString(),
-    });
+    };
+
+    const { error } = await supabase
+      .from('profiles')
+      .upsert(payload, { onConflict: 'id' });
 
     setSaving(false);
 
     if (error) {
-      setProfileError('Erro ao salvar seu perfil. Tente novamente.');
+      console.error('Erro ao salvar perfil:', error);
+      setProfileError(
+        `Erro ao salvar (${error.code || 'Supabase'}): ${error.message}`
+      );
       return;
     }
 
