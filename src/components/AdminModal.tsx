@@ -7,6 +7,7 @@ import type * as Sobre from '../components/Sobre';
 // Coloque aqui os e-mails autorizados a acessar o painel do Admin (sempre em minúsculas)
 const ADMIN_EMAILS = ['lr3988506@gmail.com'];
 const TEACHERS_BUCKET = 'teachers';
+const COURSE_CATEGORIES = ['Cordas', 'Percussão', 'Teclas', 'Voz', 'EAD', 'Semipresencial'];
 
 interface AdminModalProps {
   isOpen: boolean;
@@ -15,6 +16,15 @@ interface AdminModalProps {
   onReloadCourses: () => Promise<void>;
   onReloadTeachers?: () => Promise<void>;
   initialCourseId?: string;
+}
+
+function slugifyCourseId(name: string): string {
+  return name
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 }
 
 export function AdminModal({
@@ -34,6 +44,7 @@ export function AdminModal({
 
   // Estado dos cursos
   const [selectedId, setSelectedId] = useState<string>(courses[0]?.id || 'violao');
+  const [isCreating, setIsCreating] = useState(false);
   const [draft, setDraft] = useState<Course | null>(null);
   const [originalLessonIds, setOriginalLessonIds] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
@@ -87,7 +98,12 @@ export function AdminModal({
   }, [isOpen]);
 
   useEffect(() => {
-    if (!isOpen || courses.length === 0) return;
+    if (!isOpen) {
+      setIsCreating(false);
+      return;
+    }
+    if (isCreating || courses.length === 0) return;
+
     const targetId = initialCourseId || selectedId || courses[0].id;
     const found = courses.find((c) => c.id === targetId) || courses[0];
     setSelectedId(found.id);
@@ -95,7 +111,7 @@ export function AdminModal({
     setOriginalLessonIds(found.lessons.map((l) => l.id));
     setStatusMsg(null);
     setErrorMsg(null);
-  }, [isOpen, initialCourseId, courses]);
+  }, [isOpen, initialCourseId, courses, isCreating]);
 
   if (!isOpen) return null;
 
@@ -120,12 +136,14 @@ export function AdminModal({
   async function handleLogout() {
     setSessionEmail(null);
     setDraft(null);
+    setIsCreating(false);
     await supabase.auth.signOut({ scope: 'local' });
     setStatusMsg(null);
     setErrorMsg(null);
   }
 
   function handleSelectCourse(id: string) {
+    setIsCreating(false);
     setSelectedId(id);
     const found = courses.find((c) => c.id === id);
     if (found) {
@@ -134,6 +152,35 @@ export function AdminModal({
       setStatusMsg(null);
       setErrorMsg(null);
     }
+  }
+
+  function handleStartNewCourse() {
+    const baseId = `curso-${Date.now()}`;
+    setIsCreating(true);
+    setSelectedId('');
+    setOriginalLessonIds([]);
+    setStatusMsg(null);
+    setErrorMsg(null);
+    setDraft({
+      id: baseId,
+      name: '',
+      category: courses[0]?.category || 'Cordas',
+      professor: '',
+      description: '',
+      lessons: [
+        {
+          id: `${baseId}-aula-1`,
+          module: 'Módulo 01',
+          title: 'Aula 1',
+          duration: '10 min',
+          youtubeId: '5qap5aO4i9A',
+          desc: 'Descrição da aula.',
+          professor: '',
+          materialUrl: undefined,
+          materialLabel: undefined,
+        },
+      ],
+    });
   }
 
   function handleLessonChange(index: number, field: keyof Lesson, value: string) {
@@ -182,6 +229,15 @@ export function AdminModal({
     const cleanedName = draft.name.trim();
     if (!cleanedName) return;
 
+    let courseId = draft.id;
+    if (isCreating) {
+      const baseSlug = slugifyCourseId(cleanedName) || `curso-${Date.now()}`;
+      const existingIds = new Set(courses.map((c) => c.id));
+      courseId = existingIds.has(baseSlug)
+        ? `${baseSlug}-${Date.now().toString().slice(-4)}`
+        : baseSlug;
+    }
+
     const lessonsToSave = draft.lessons;
 
     setSaving(true);
@@ -189,9 +245,9 @@ export function AdminModal({
     setErrorMsg(null);
 
     const { error: courseError } = await supabase.from('courses').upsert({
-      id: draft.id,
+      id: courseId,
       name: cleanedName,
-      category: draft.category,
+      category: draft.category.trim() || 'Geral',
       professor: draft.professor.trim() || 'Equipe da Escola',
       description: draft.description.trim(),
     });
@@ -210,8 +266,8 @@ export function AdminModal({
     }
 
     const lessonRows = lessonsToSave.map((lesson, idx) => ({
-      id: lesson.id,
-      course_id: draft.id,
+      id: isCreating ? `${courseId}-aula-${idx + 1}-${Date.now().toString().slice(-3)}` : lesson.id,
+      course_id: courseId,
       module: lesson.module,
       title: lesson.title.trim() || `Aula ${idx + 1}`,
       duration: lesson.duration || '10 min',
@@ -231,9 +287,16 @@ export function AdminModal({
       return;
     }
 
-    setOriginalLessonIds(lessonsToSave.map((l) => l.id));
+    const wasCreating = isCreating;
+    setIsCreating(false);
+    setSelectedId(courseId);
+    setOriginalLessonIds(lessonRows.map((l) => l.id));
     await onReloadCourses();
-    setStatusMsg('Alterações publicadas no banco para todos os alunos.');
+    setStatusMsg(
+      wasCreating
+        ? 'Novo curso criado e publicado no banco!'
+        : 'Alterações publicadas no banco para todos os alunos.'
+    );
   }
 
   function handleAddTeacher() {
@@ -447,7 +510,7 @@ export function AdminModal({
                       type="button"
                       onClick={() => handleSelectCourse(c.id)}
                       className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
-                        c.id === selectedId
+                        !isCreating && c.id === selectedId
                           ? 'gold-gradient text-espresso-950 border-transparent'
                           : 'bg-espresso-950 text-amber-100/80 border-gold-500/20 hover:border-gold-400'
                       }`}
@@ -455,19 +518,46 @@ export function AdminModal({
                       {c.name}
                     </button>
                   ))}
+
+                  <button
+                    type="button"
+                    onClick={handleStartNewCourse}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border border-dashed transition inline-flex items-center gap-1 ${
+                      isCreating
+                        ? 'gold-gradient text-espresso-950 border-transparent'
+                        : 'border-gold-400 text-gold-300 hover:bg-gold-500 hover:text-espresso-950'
+                    }`}
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Novo curso
+                  </button>
                 </div>
 
                 <form onSubmit={handleSaveCourse} className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                       <label className="block text-xs text-amber-100/80 mb-1">Nome do curso</label>
                       <input
                         type="text"
                         required
+                        placeholder="Ex: Flauta ou Teoria"
                         value={draft.name}
                         onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                         className="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3.5 py-2 text-sm text-amber-50 focus:outline-none focus:border-gold-400"
                       />
+                    </div>
+                    <div>
+                      <label className="block text-xs text-amber-100/80 mb-1">Categoria</label>
+                      <select
+                        value={draft.category}
+                        onChange={(e) => setDraft({ ...draft, category: e.target.value })}
+                        className="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3.5 py-2 text-sm text-amber-50 focus:outline-none focus:border-gold-400"
+                      >
+                        {COURSE_CATEGORIES.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                     <div>
                       <label className="block text-xs text-amber-100/80 mb-1">Professor(a)</label>
@@ -585,7 +675,7 @@ export function AdminModal({
                       disabled={saving}
                       className="px-5 py-2 rounded-xl text-sm font-bold gold-gradient text-espresso-950 hover:brightness-110 transition disabled:opacity-60"
                     >
-                      {saving ? 'Salvando...' : 'Salvar no Supabase'}
+                      {saving ? 'Salvando...' : isCreating ? 'Criar curso no Supabase' : 'Salvar no Supabase'}
                     </button>
                   </div>
                 </form>
