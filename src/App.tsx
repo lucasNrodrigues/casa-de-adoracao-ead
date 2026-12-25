@@ -1,23 +1,24 @@
-import { useState, useEffect, useCallback } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { supabase } from './lib/supabase';
-import { COURSES, Course, Lesson } from './data/cursos';
-import { Navbar } from './components/Navbar';
-import { EnrollModal } from './components/EnrollModal';
-import { AdminModal } from './components/AdminModal';
-import { StudentAuthModal } from './components/StudentAuthModal';
-import { Agenda } from './components/Agenda';
-import { Home } from './pages/Home';
-import { Curso } from './pages/Curso';
-import { Sobre } from './components/Sobre';
-import { RedefinirSenha } from './pages/RedefinirSenha';
-import { DuvidasPendentes } from './components/DuvidasPendentes';
+import { useState, useEffect, useCallback } from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { supabase } from "./lib/supabase";
+import { COURSES, Course, Lesson } from "./data/cursos";
+import { Navbar } from "./components/Navbar";
+import { EnrollModal } from "./components/EnrollModal";
+import { AdminModal } from "./components/AdminModal";
+import { StudentAuthModal } from "./components/StudentAuthModal";
+import { Agenda } from "./components/Agenda";
+import { Home } from "./pages/Home";
+import { Curso } from "./pages/Curso";
+import { Sobre } from "./components/Sobre";
+import { RedefinirSenha } from "./pages/RedefinirSenha";
+import { DuvidasPendentes } from "./components/DuvidasPendentes";
+import { Perfil } from "./pages/Perfil";
 
-const PROGRESS_KEY = 'casa_adoracao_completed_lessons';
+const PROGRESS_KEY = "casa_adoracao_completed_lessons";
 
 function readLocalProgress(): string[] {
   try {
-    return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '[]');
+    return JSON.parse(localStorage.getItem(PROGRESS_KEY) || "[]");
   } catch {
     return [];
   }
@@ -27,7 +28,8 @@ export default function App() {
   const [courses, setCourses] = useState<Course[]>(COURSES);
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
-  const [completedLessons, setCompletedLessons] = useState<string[]>(readLocalProgress);
+  const [completedLessons, setCompletedLessons] =
+    useState<string[]>(readLocalProgress);
 
   const [enrollOpen, setEnrollOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
@@ -36,8 +38,14 @@ export default function App() {
 
   const loadCourses = useCallback(async () => {
     const [{ data: courseRows }, { data: lessonRows }] = await Promise.all([
-      supabase.from('courses').select('*').order('sort_order', { ascending: true }),
-      supabase.from('lessons').select('*').order('sort_order', { ascending: true }),
+      supabase
+        .from("courses")
+        .select("*")
+        .order("sort_order", { ascending: true }),
+      supabase
+        .from("lessons")
+        .select("*")
+        .order("sort_order", { ascending: true }),
     ]);
 
     if (!courseRows || courseRows.length === 0) return;
@@ -52,9 +60,9 @@ export default function App() {
         duration: row.duration,
         youtubeId: row.youtube_id,
         desc: row.description,
-        professor: row.professor || '',
-        materialUrl: row.material_url || '',
-        materialLabel: row.material_label || '',
+        professor: row.professor || "",
+        materialUrl: row.material_url || "",
+        materialLabel: row.material_label || "",
       });
       lessonsByCourse.set(row.course_id, list);
     }
@@ -73,9 +81,9 @@ export default function App() {
 
   const loadProgress = useCallback(async (uid: string) => {
     const { data, error } = await supabase
-      .from('student_progress')
-      .select('lesson_id')
-      .eq('user_id', uid);
+      .from("student_progress")
+      .select("lesson_id")
+      .eq("user_id", uid);
 
     if (error || !data) return;
     setCompletedLessons(data.map((row) => row.lesson_id));
@@ -91,25 +99,35 @@ export default function App() {
       if (user) loadProgress(user.id);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      const user = session?.user ?? null;
-      setUserId(user?.id ?? null);
-      setUserEmail(user?.email ?? null);
-      if (user) {
-        loadProgress(user.id);
-      } else {
-        setCompletedLessons(readLocalProgress());
-      }
-    });
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        const user = session?.user ?? null;
+        setUserId(user?.id ?? null);
+        setUserEmail(user?.email ?? null);
+        if (user) {
+          loadProgress(user.id);
+        } else {
+          setCompletedLessons(readLocalProgress());
+        }
+      },
+    );
 
     const channel = supabase
-      .channel('escola-musica-realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'courses' }, () => {
-        loadCourses();
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'lessons' }, () => {
-        loadCourses();
-      })
+      .channel("escola-musica-realtime")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "courses" },
+        () => {
+          loadCourses();
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "lessons" },
+        () => {
+          loadCourses();
+        },
+      )
       .subscribe();
 
     return () => {
@@ -124,7 +142,7 @@ export default function App() {
     if (!userId) return;
 
     let ativo = true;
-    supabase.rpc('is_admin').then(({ data }) => {
+    supabase.rpc("is_admin").then(({ data }) => {
       if (ativo) setIsAdmin(data === true);
     });
     return () => {
@@ -142,28 +160,31 @@ export default function App() {
     const alreadyDone = completedLessons.includes(lessonId);
 
     setCompletedLessons((prev) =>
-      alreadyDone ? prev.filter((id) => id !== lessonId) : [...prev, lessonId]
+      alreadyDone ? prev.filter((id) => id !== lessonId) : [...prev, lessonId],
     );
 
     if (!userId) return;
 
     if (alreadyDone) {
       await supabase
-        .from('student_progress')
+        .from("student_progress")
         .delete()
-        .eq('user_id', userId)
-        .eq('lesson_id', lessonId);
+        .eq("user_id", userId)
+        .eq("lesson_id", lessonId);
     } else {
       await supabase
-        .from('student_progress')
-        .upsert({ user_id: userId, lesson_id: lessonId }, { onConflict: 'user_id,lesson_id' });
+        .from("student_progress")
+        .upsert(
+          { user_id: userId, lesson_id: lessonId },
+          { onConflict: "user_id,lesson_id" },
+        );
     }
   }
 
   async function handleLogoutStudent() {
     setUserId(null);
     setUserEmail(null);
-    await supabase.auth.signOut({ scope: 'local' });
+    await supabase.auth.signOut({ scope: "local" });
   }
 
   return (
@@ -208,16 +229,34 @@ export default function App() {
             />
             <Route path="/sobre" element={<Sobre />} />
             <Route path="/redefinir-senha" element={<RedefinirSenha />} />
+
+            <Route
+              path="/perfil"
+              element={
+                <Perfil
+                  userId={userId}
+                  userEmail={userEmail}
+                  courses={courses}
+                  completedLessons={completedLessons}
+                  onLogout={handleLogoutStudent}
+                  onOpenAuth={() => setAuthOpen(true)}
+                />
+              }
+            />
           </Routes>
         </main>
 
         <footer className="border-t border-gold-500/15 bg-espresso-950 py-6 text-center text-xs text-amber-100/50">
-          © {new Date().getFullYear()} Casa de Adoração, Reino de Sacerdotes | Escola de Música, Major Sales
+          © {new Date().getFullYear()} Casa de Adoração, Reino de Sacerdotes |
+          Escola de Música, Major Sales
         </footer>
 
         <EnrollModal isOpen={enrollOpen} onClose={() => setEnrollOpen(false)} />
 
-        <StudentAuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
+        <StudentAuthModal
+          isOpen={authOpen}
+          onClose={() => setAuthOpen(false)}
+        />
 
         <AdminModal
           isOpen={adminOpen && isAdmin}
