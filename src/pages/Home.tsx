@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { Course } from '../data/cursos';
+import { Course, WHATSAPP_GROUP } from '../data/cursos';
 
 interface HomeProps {
   courses: Course[];
@@ -37,8 +37,8 @@ export function Home({ courses, completedLessons, onOpenEnroll }: HomeProps) {
               <span className="gold-text">aprenda a louvar com excelência</span>
             </h1>
             <p className="text-amber-100/75 text-sm sm:text-base max-w-xl">
-              Escolha um curso abaixo para assistir às videoaulas e
-              acompanhar o seu progresso.
+              Escolha um curso abaixo para assistir às videoaulas e acompanhar o
+              seu progresso.
             </p>
 
             {emAndamento && (
@@ -163,12 +163,22 @@ export function Home({ courses, completedLessons, onOpenEnroll }: HomeProps) {
               online.
             </p>
           </div>
-          <button
-            onClick={onOpenEnroll}
-            className="shrink-0 gold-gradient text-espresso-950 font-bold px-6 py-3 rounded-full hover:brightness-110 transition shadow-lg shadow-gold-500/20"
-          >
-            Falar no WhatsApp
-          </button>
+          <div className="flex flex-wrap justify-center gap-3 shrink-0">
+            <button
+              onClick={onOpenEnroll}
+              className="gold-gradient text-espresso-950 font-bold px-6 py-3 rounded-full hover:brightness-110 transition"
+            >
+              Falar no WhatsApp
+            </button>
+            <a
+              href={WHATSAPP_GROUP}
+              target="_blank"
+              rel="noreferrer"
+              className="border border-gold-500/40 text-gold-300 font-bold px-6 py-3 rounded-full hover:border-gold-400 transition"
+            >
+              Entrar no grupo
+            </a>
+          </div>
         </div>
       </section>
     </>
