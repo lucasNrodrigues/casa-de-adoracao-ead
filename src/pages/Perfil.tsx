@@ -244,7 +244,7 @@ export function Perfil({
             {avatarUrl ? (
               <img
                 src={avatarUrl}
-                alt={fullName || 'Foto do aluno'}
+                alt={fullName || "Foto do aluno"}
                 className="w-full h-full object-cover"
               />
             ) : (
@@ -267,11 +267,11 @@ export function Perfil({
           </label>
         </div>
 
-        <div className="text-center sm:text-left flex-1 min-w-0">
-          <h1 className="font-display text-2xl font-bold text-gold-300 truncate">
-            {fullName || 'Aluno(a)'}
+        <div className="w-full sm:w-auto text-center sm:text-left sm:flex-1 min-w-0">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-gold-300 leading-tight break-words">
+            {fullName || "Aluno(a)"}
           </h1>
-          <p className="text-sm text-amber-100/70 truncate">{userEmail}</p>
+          <p className="text-sm text-amber-100/70 break-all">{userEmail}</p>
           {mainInstrument && (
             <span className="inline-block mt-2 px-3 py-1 rounded-full text-xs font-semibold bg-espresso-950 border border-gold-500/30 text-gold-300">
               {mainInstrument}
@@ -281,7 +281,9 @@ export function Perfil({
 
         <div className="w-full sm:w-52 bg-espresso-950 border border-gold-500/15 rounded-xl p-4 text-center">
           <div className="text-xs text-amber-100/65 mb-1">Progresso geral</div>
-          <div className="text-2xl font-bold text-gold-400">{overallPercent}%</div>
+          <div className="text-2xl font-bold text-gold-400">
+            {overallPercent}%
+          </div>
           <div className="text-[11px] text-amber-100/50 mt-0.5">
             {doneLessonsAll} de {totalLessonsAll} aulas concluídas
           </div>
@@ -305,7 +307,9 @@ export function Perfil({
             </h2>
 
             {loading ? (
-              <p className="text-sm text-amber-100/60">Carregando seus dados...</p>
+              <p className="text-sm text-amber-100/60">
+                Carregando seus dados...
+              </p>
             ) : (
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -354,9 +358,13 @@ export function Perfil({
                   </select>
                 </div>
 
-                {profileError && <p className="text-xs text-red-400">{profileError}</p>}
+                {profileError && (
+                  <p className="text-xs text-red-400">{profileError}</p>
+                )}
                 {profileMsg && (
-                  <p className="text-xs text-gold-400 font-medium">{profileMsg}</p>
+                  <p className="text-xs text-gold-400 font-medium">
+                    {profileMsg}
+                  </p>
                 )}
 
                 <div className="flex justify-end">
@@ -366,7 +374,11 @@ export function Perfil({
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold gold-gradient text-espresso-950 hover:brightness-110 transition disabled:opacity-60"
                   >
                     <Save className="w-4 h-4" />
-                    {saving ? 'Salvando...' : uploading ? 'Enviando foto...' : 'Salvar perfil'}
+                    {saving
+                      ? "Salvando..."
+                      : uploading
+                        ? "Enviando foto..."
+                        : "Salvar perfil"}
                   </button>
                 </div>
               </>
@@ -406,7 +418,9 @@ export function Perfil({
             </div>
 
             {passError && <p className="text-xs text-red-400">{passError}</p>}
-            {passMsg && <p className="text-xs text-gold-400 font-medium">{passMsg}</p>}
+            {passMsg && (
+              <p className="text-xs text-gold-400 font-medium">{passMsg}</p>
+            )}
 
             <div className="flex justify-end">
               <button
@@ -414,7 +428,7 @@ export function Perfil({
                 disabled={savingPass}
                 className="px-5 py-2 rounded-xl text-sm font-semibold border border-gold-500/40 bg-espresso-800 text-gold-300 hover:bg-gold-500 hover:text-espresso-950 transition disabled:opacity-60"
               >
-                {savingPass ? 'Atualizando...' : 'Atualizar senha'}
+                {savingPass ? "Atualizando..." : "Atualizar senha"}
               </button>
             </div>
           </form>
@@ -429,7 +443,7 @@ export function Perfil({
             {courses.map((course) => {
               const total = course.lessons.length;
               const done = course.lessons.filter((l) =>
-                completedLessons.includes(l.id)
+                completedLessons.includes(l.id),
               ).length;
               const pct = total > 0 ? Math.round((done / total) * 100) : 0;
 
