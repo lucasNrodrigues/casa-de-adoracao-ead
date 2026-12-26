@@ -7,7 +7,7 @@ import type * as Sobre from '../components/Sobre';
 // Coloque aqui os e-mails autorizados a acessar o painel do Admin (sempre em minúsculas)
 const ADMIN_EMAILS = ['lr3988506@gmail.com'];
 const TEACHERS_BUCKET = 'teachers';
-const COURSE_CATEGORIES = ['Cordas', 'Percussão', 'Teclas', 'Voz', 'EAD', 'Semipresencial'];
+const COURSE_CATEGORIES = ['Cordas', 'Percussão', 'Teclas', 'Voz', 'Base'];
 
 interface AdminModalProps {
   isOpen: boolean;
