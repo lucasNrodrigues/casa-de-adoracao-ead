@@ -109,11 +109,16 @@ export function AdminModal({
     setSelectedId(found.id);
     setDraft(structuredClone(found));
     setOriginalLessonIds(found.lessons.map((l) => l.id));
-    setStatusMsg(null);
-    setErrorMsg(null);
   }, [isOpen, initialCourseId, courses, isCreating]);
 
   if (!isOpen) return null;
+
+  // esconde a notificação depois de 4 segundos
+useEffect(() => {
+  if (!statusMsg) return;
+  const timer = setTimeout(() => setStatusMsg(null), 4000);
+  return () => clearTimeout(timer);
+}, [statusMsg]);
 
   async function handleLogin(e: FormEvent) {
     e.preventDefault();
@@ -399,14 +404,24 @@ export function AdminModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+      {statusMsg && (
+        <div
+          role="status"
+          className="fixed top-4 left-4 right-4 z-[60] mx-auto max-w-sm rounded-xl gold-gradient text-espresso-950 text-sm font-bold text-center px-4 py-3 shadow-2xl"
+        >
+          ✓ {statusMsg}
+        </div>
+      )}
       <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-espresso-900 border border-gold-500/30 p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-4 mb-5">
           <div>
-            <h3 className="font-display text-xl font-bold text-gold-300">Painel do Admin</h3>
+            <h3 className="font-display text-xl font-bold text-gold-300">
+              Painel do Admin
+            </h3>
             <p className="text-xs text-amber-100/70">
               {isAdmin
                 ? `Logado como ${sessionEmail}`
-                : 'Acesso restrito a administradores cadastrados no Supabase.'}
+                : "Acesso restrito a administradores cadastrados no Supabase."}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -433,11 +448,15 @@ export function AdminModal({
           <form onSubmit={handleLogin} className="space-y-4">
             {sessionEmail && (
               <p className="text-xs text-amber-300/90 bg-espresso-950 border border-gold-500/20 rounded-xl p-3">
-                Você está logado como <strong>{sessionEmail}</strong>, mas essa conta não tem permissão de admin. Entre com a conta de administrador.
+                Você está logado como <strong>{sessionEmail}</strong>, mas essa
+                conta não tem permissão de admin. Entre com a conta de
+                administrador.
               </p>
             )}
             <div>
-              <label className="block text-xs text-amber-100/80 mb-1">E-mail do admin</label>
+              <label className="block text-xs text-amber-100/80 mb-1">
+                E-mail do admin
+              </label>
               <input
                 type="email"
                 required
@@ -447,7 +466,9 @@ export function AdminModal({
               />
             </div>
             <div>
-              <label className="block text-xs text-amber-100/80 mb-1">Senha</label>
+              <label className="block text-xs text-amber-100/80 mb-1">
+                Senha
+              </label>
               <input
                 type="password"
                 required
@@ -462,7 +483,7 @@ export function AdminModal({
               disabled={authLoading}
               className="w-full gold-gradient text-espresso-950 font-bold py-2.5 rounded-xl hover:brightness-110 transition disabled:opacity-60"
             >
-              {authLoading ? 'Entrando...' : 'Entrar no painel'}
+              {authLoading ? "Entrando..." : "Entrar no painel"}
             </button>
           </form>
         ) : (
@@ -472,14 +493,14 @@ export function AdminModal({
               <button
                 type="button"
                 onClick={() => {
-                  setActiveTab('courses');
+                  setActiveTab("courses");
                   setStatusMsg(null);
                   setErrorMsg(null);
                 }}
                 className={`py-2 rounded-lg text-xs font-semibold transition inline-flex items-center justify-center gap-1.5 ${
-                  activeTab === 'courses'
-                    ? 'gold-gradient text-espresso-950'
-                    : 'text-amber-100/75 hover:text-gold-300'
+                  activeTab === "courses"
+                    ? "gold-gradient text-espresso-950"
+                    : "text-amber-100/75 hover:text-gold-300"
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5" /> Cursos e Aulas
@@ -487,21 +508,21 @@ export function AdminModal({
               <button
                 type="button"
                 onClick={() => {
-                  setActiveTab('teachers');
+                  setActiveTab("teachers");
                   setStatusMsg(null);
                   setErrorMsg(null);
                 }}
                 className={`py-2 rounded-lg text-xs font-semibold transition inline-flex items-center justify-center gap-1.5 ${
-                  activeTab === 'teachers'
-                    ? 'gold-gradient text-espresso-950'
-                    : 'text-amber-100/75 hover:text-gold-300'
+                  activeTab === "teachers"
+                    ? "gold-gradient text-espresso-950"
+                    : "text-amber-100/75 hover:text-gold-300"
                 }`}
               >
                 <Users className="w-3.5 h-3.5" /> Professores
               </button>
             </div>
 
-            {activeTab === 'courses' && draft && (
+            {activeTab === "courses" && draft && (
               <>
                 <div className="flex flex-wrap gap-2 mb-5">
                   {courses.map((c) => (
@@ -511,8 +532,8 @@ export function AdminModal({
                       onClick={() => handleSelectCourse(c.id)}
                       className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
                         !isCreating && c.id === selectedId
-                          ? 'gold-gradient text-espresso-950 border-transparent'
-                          : 'bg-espresso-950 text-amber-100/80 border-gold-500/20 hover:border-gold-400'
+                          ? "gold-gradient text-espresso-950 border-transparent"
+                          : "bg-espresso-950 text-amber-100/80 border-gold-500/20 hover:border-gold-400"
                       }`}
                     >
                       {c.name}
@@ -524,8 +545,8 @@ export function AdminModal({
                     onClick={handleStartNewCourse}
                     className={`px-3 py-1.5 rounded-full text-xs font-semibold border border-dashed transition inline-flex items-center gap-1 ${
                       isCreating
-                        ? 'gold-gradient text-espresso-950 border-transparent'
-                        : 'border-gold-400 text-gold-300 hover:bg-gold-500 hover:text-espresso-950'
+                        ? "gold-gradient text-espresso-950 border-transparent"
+                        : "border-gold-400 text-gold-300 hover:bg-gold-500 hover:text-espresso-950"
                     }`}
                   >
                     <Plus className="w-3.5 h-3.5" /> Novo curso
@@ -535,21 +556,29 @@ export function AdminModal({
                 <form onSubmit={handleSaveCourse} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-xs text-amber-100/80 mb-1">Nome do curso</label>
+                      <label className="block text-xs text-amber-100/80 mb-1">
+                        Nome do curso
+                      </label>
                       <input
                         type="text"
                         required
                         placeholder="Ex: Flauta ou Teoria"
                         value={draft.name}
-                        onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                        onChange={(e) =>
+                          setDraft({ ...draft, name: e.target.value })
+                        }
                         className="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3.5 py-2 text-sm text-amber-50 focus:outline-none focus:border-gold-400"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs text-amber-100/80 mb-1">Categoria</label>
+                      <label className="block text-xs text-amber-100/80 mb-1">
+                        Categoria
+                      </label>
                       <select
                         value={draft.category}
-                        onChange={(e) => setDraft({ ...draft, category: e.target.value })}
+                        onChange={(e) =>
+                          setDraft({ ...draft, category: e.target.value })
+                        }
                         className="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3.5 py-2 text-sm text-amber-50 focus:outline-none focus:border-gold-400"
                       >
                         {COURSE_CATEGORIES.map((cat) => (
@@ -560,23 +589,31 @@ export function AdminModal({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs text-amber-100/80 mb-1">Professor(a)</label>
+                      <label className="block text-xs text-amber-100/80 mb-1">
+                        Professor(a)
+                      </label>
                       <input
                         type="text"
                         placeholder="Professor(a) do curso (opcional)"
-                        value={draft.professor ?? ''}
-                        onChange={(e) => setDraft({ ...draft, professor: e.target.value })}
+                        value={draft.professor ?? ""}
+                        onChange={(e) =>
+                          setDraft({ ...draft, professor: e.target.value })
+                        }
                         className="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3.5 py-2 text-sm text-amber-50 focus:outline-none focus:border-gold-400"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs text-amber-100/80 mb-1">Descrição</label>
+                    <label className="block text-xs text-amber-100/80 mb-1">
+                      Descrição
+                    </label>
                     <textarea
                       rows={2}
                       value={draft.description}
-                      onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+                      onChange={(e) =>
+                        setDraft({ ...draft, description: e.target.value })
+                      }
                       className="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3.5 py-2 text-sm text-amber-50 focus:outline-none focus:border-gold-400"
                     />
                   </div>
@@ -601,7 +638,9 @@ export function AdminModal({
                         className="rounded-xl bg-espresso-950/80 border border-gold-500/15 p-3.5 space-y-2.5"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs text-gold-400 font-semibold">Aula {idx + 1}</span>
+                          <span className="text-xs text-gold-400 font-semibold">
+                            Aula {idx + 1}
+                          </span>
                           {draft.lessons.length > 1 && (
                             <button
                               type="button"
@@ -619,14 +658,22 @@ export function AdminModal({
                             type="text"
                             placeholder="Título da aula"
                             value={lesson.title}
-                            onChange={(e) => handleLessonChange(idx, 'title', e.target.value)}
+                            onChange={(e) =>
+                              handleLessonChange(idx, "title", e.target.value)
+                            }
                             className="bg-espresso-900 border border-gold-500/20 rounded-lg px-3 py-1.5 text-sm text-amber-50 focus:outline-none focus:border-gold-400"
                           />
                           <input
                             type="text"
                             placeholder="Link ou ID do YouTube"
                             value={lesson.youtubeId}
-                            onChange={(e) => handleLessonChange(idx, 'youtubeId', e.target.value)}
+                            onChange={(e) =>
+                              handleLessonChange(
+                                idx,
+                                "youtubeId",
+                                e.target.value,
+                              )
+                            }
                             className="bg-espresso-900 border border-gold-500/20 rounded-lg px-3 py-1.5 text-sm text-amber-50 focus:outline-none focus:border-gold-400"
                           />
                         </div>
@@ -634,8 +681,10 @@ export function AdminModal({
                         <input
                           type="text"
                           placeholder="Professor desta aula (opcional)"
-                          value={lesson.professor || ''}
-                          onChange={(e) => handleLessonChange(idx, 'professor', e.target.value)}
+                          value={lesson.professor || ""}
+                          onChange={(e) =>
+                            handleLessonChange(idx, "professor", e.target.value)
+                          }
                           className="w-full bg-espresso-900 border border-gold-500/20 rounded-lg px-3 py-1.5 text-sm text-amber-50 focus:outline-none focus:border-gold-400"
                         />
 
@@ -643,15 +692,27 @@ export function AdminModal({
                           <input
                             type="text"
                             placeholder="Nome do material (ex: Cifra da aula PDF)"
-                            value={lesson.materialLabel || ''}
-                            onChange={(e) => handleLessonChange(idx, 'materialLabel', e.target.value)}
+                            value={lesson.materialLabel || ""}
+                            onChange={(e) =>
+                              handleLessonChange(
+                                idx,
+                                "materialLabel",
+                                e.target.value,
+                              )
+                            }
                             className="bg-espresso-900 border border-gold-500/20 rounded-lg px-3 py-1.5 text-sm text-amber-50 focus:outline-none focus:border-gold-400"
                           />
                           <input
                             type="url"
                             placeholder="Link do Drive / PDF / Cifra"
-                            value={lesson.materialUrl || ''}
-                            onChange={(e) => handleLessonChange(idx, 'materialUrl', e.target.value)}
+                            value={lesson.materialUrl || ""}
+                            onChange={(e) =>
+                              handleLessonChange(
+                                idx,
+                                "materialUrl",
+                                e.target.value,
+                              )
+                            }
                             className="bg-espresso-900 border border-gold-500/20 rounded-lg px-3 py-1.5 text-sm text-amber-50 focus:outline-none focus:border-gold-400"
                           />
                         </div>
@@ -659,8 +720,14 @@ export function AdminModal({
                     ))}
                   </div>
 
-                  {errorMsg && <p className="text-xs text-red-400">{errorMsg}</p>}
-                  {statusMsg && <p className="text-xs text-gold-400 font-medium">{statusMsg}</p>}
+                  {errorMsg && (
+                    <p className="text-xs text-red-400">{errorMsg}</p>
+                  )}
+                  {statusMsg && (
+                    <p className="text-xs text-gold-400 font-medium">
+                      {statusMsg}
+                    </p>
+                  )}
 
                   <div className="flex items-center justify-end gap-2 pt-3 border-t border-gold-500/15">
                     <button
@@ -675,14 +742,18 @@ export function AdminModal({
                       disabled={saving}
                       className="px-5 py-2 rounded-xl text-sm font-bold gold-gradient text-espresso-950 hover:brightness-110 transition disabled:opacity-60"
                     >
-                      {saving ? 'Salvando...' : isCreating ? 'Criar curso no Supabase' : 'Salvar no Supabase'}
+                      {saving
+                        ? "Salvando..."
+                        : isCreating
+                          ? "Criar curso no Supabase"
+                          : "Salvar no Supabase"}
                     </button>
                   </div>
                 </form>
               </>
             )}
 
-            {activeTab === 'teachers' && (
+            {activeTab === "teachers" && (
               <form onSubmit={handleSaveTeachers} className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-gold-300">
@@ -699,7 +770,8 @@ export function AdminModal({
 
                 {teachers.length === 0 && (
                   <p className="text-xs text-amber-100/60 bg-espresso-950/60 border border-gold-500/15 rounded-xl p-4">
-                    Nenhum professor cadastrado ainda. Clique em "Adicionar professor" para montar o mural.
+                    Nenhum professor cadastrado ainda. Clique em "Adicionar
+                    professor" para montar o mural.
                   </p>
                 )}
 
@@ -715,17 +787,21 @@ export function AdminModal({
                             {teacher.photoUrl ? (
                               <img
                                 src={teacher.photoUrl}
-                                alt={teacher.name || 'Professor'}
+                                alt={teacher.name || "Professor"}
                                 className="w-full h-full object-cover"
                               />
                             ) : (
-                              <span className="text-xs font-bold text-gold-400/70">FOTO</span>
+                              <span className="text-xs font-bold text-gold-400/70">
+                                FOTO
+                              </span>
                             )}
                           </div>
 
                           <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-espresso-800 border border-gold-500/30 text-gold-300 hover:border-gold-400 transition">
                             <Upload className="w-3.5 h-3.5" />
-                            {uploadingId === teacher.id ? 'Enviando...' : 'Enviar foto'}
+                            {uploadingId === teacher.id
+                              ? "Enviando..."
+                              : "Enviar foto"}
                             <input
                               type="file"
                               accept="image/*"
@@ -751,14 +827,18 @@ export function AdminModal({
                           type="text"
                           placeholder="Nome do professor"
                           value={teacher.name}
-                          onChange={(e) => handleTeacherChange(idx, 'name', e.target.value)}
+                          onChange={(e) =>
+                            handleTeacherChange(idx, "name", e.target.value)
+                          }
                           className="bg-espresso-900 border border-gold-500/20 rounded-lg px-3 py-1.5 text-sm text-amber-50 focus:outline-none focus:border-gold-400"
                         />
                         <input
                           type="text"
                           placeholder="Função / Instrumento (ex: Violão)"
                           value={teacher.role}
-                          onChange={(e) => handleTeacherChange(idx, 'role', e.target.value)}
+                          onChange={(e) =>
+                            handleTeacherChange(idx, "role", e.target.value)
+                          }
                           className="bg-espresso-900 border border-gold-500/20 rounded-lg px-3 py-1.5 text-sm text-amber-50 focus:outline-none focus:border-gold-400"
                         />
                       </div>
@@ -767,7 +847,9 @@ export function AdminModal({
                         type="text"
                         placeholder="Mini bio (opcional)"
                         value={teacher.bio}
-                        onChange={(e) => handleTeacherChange(idx, 'bio', e.target.value)}
+                        onChange={(e) =>
+                          handleTeacherChange(idx, "bio", e.target.value)
+                        }
                         className="w-full bg-espresso-900 border border-gold-500/20 rounded-lg px-3 py-1.5 text-sm text-amber-50 focus:outline-none focus:border-gold-400"
                       />
                     </div>
@@ -775,7 +857,11 @@ export function AdminModal({
                 </div>
 
                 {errorMsg && <p className="text-xs text-red-400">{errorMsg}</p>}
-                {statusMsg && <p className="text-xs text-gold-400 font-medium">{statusMsg}</p>}
+                {statusMsg && (
+                  <p className="text-xs text-gold-400 font-medium">
+                    {statusMsg}
+                  </p>
+                )}
 
                 <div className="flex items-center justify-end gap-2 pt-3 border-t border-gold-500/15">
                   <button
@@ -790,7 +876,7 @@ export function AdminModal({
                     disabled={savingTeachers || Boolean(uploadingId)}
                     className="px-5 py-2 rounded-xl text-sm font-bold gold-gradient text-espresso-950 hover:brightness-110 transition disabled:opacity-60"
                   >
-                    {savingTeachers ? 'Salvando...' : 'Salvar mural'}
+                    {savingTeachers ? "Salvando..." : "Salvar mural"}
                   </button>
                 </div>
               </form>
