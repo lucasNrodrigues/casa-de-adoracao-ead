@@ -9,6 +9,20 @@ interface CertificateModalProps {
   professor: string;
 }
 
+function formatarNome(texto: string) {
+  const ligacoes = ['de', 'da', 'do', 'das', 'dos', 'e'];
+  return texto
+    .trim()
+    .toLocaleLowerCase('pt-BR')
+    .split(/\s+/)
+    .map((p, i) =>
+      i > 0 && ligacoes.includes(p)
+        ? p
+        : p.charAt(0).toLocaleUpperCase('pt-BR') + p.slice(1)
+    )
+    .join(' ');
+}
+
 export function CertificateModal({
   isOpen,
   onClose,
@@ -24,7 +38,7 @@ export function CertificateModal({
     month: 'long',
     year: 'numeric',
   });
-  const nome = studentName.trim();
+  const nome = formatarNome(studentName);
 
   function criarPdf() {
     const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
