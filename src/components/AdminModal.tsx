@@ -97,7 +97,7 @@ export function AdminModal({
     return () => listener.subscription.unsubscribe();
   }, [isOpen]);
 
-  useEffect(() => {
+    useEffect(() => {
     if (!isOpen) {
       setIsCreating(false);
       return;
@@ -111,15 +111,15 @@ export function AdminModal({
     setOriginalLessonIds(found.lessons.map((l) => l.id));
   }, [isOpen, initialCourseId, courses, isCreating]);
 
-  if (!isOpen) return null;
-
   // esconde a notificação depois de 4 segundos
-useEffect(() => {
-  if (!statusMsg) return;
-  const timer = setTimeout(() => setStatusMsg(null), 4000);
-  return () => clearTimeout(timer);
-}, [statusMsg]);
+  useEffect(() => {
+    if (!statusMsg) return;
+    const timer = setTimeout(() => setStatusMsg(null), 4000);
+    return () => clearTimeout(timer);
+  }, [statusMsg]);
 
+  if (!isOpen) return null;
+  
   async function handleLogin(e: FormEvent) {
     e.preventDefault();
     setAuthLoading(true);
